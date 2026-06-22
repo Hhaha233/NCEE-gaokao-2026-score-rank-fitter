@@ -5,7 +5,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # ================== 你需要修改的两个参数 ==================
-FILE_PATH = "your_data.xlsx"   # 改成你的一分一段表文件路径
+FILE_PATH = "DATA.xlsx"   # 改成你的一分一段表文件路径
 FULL_SCORE = 750               # 高考满分，根据实际省份修改
 # ========================================================
 
@@ -80,9 +80,9 @@ def fit_distributions(data, label):
     # 合并所有结果，找出全局最优
     all_results = {}
     for dist, params in f.fitted_param.items():
-        all_results[dist] = f.summary().loc[dist, 'sumsq_error']
+        all_results[dist] = f.summary().loc[dist, 'sumsquare_error']
     if f_beta.fitted_param:
-        all_results['beta'] = f_beta.summary().loc['beta', 'sumsq_error']
+        all_results['beta'] = f_beta.summary().loc['beta', 'sumsquare_error']
     
     best_dist = min(all_results, key=all_results.get)
     print(f"\n>>> 最佳拟合分布：{best_dist}  误差：{all_results[best_dist]:.2f}")
