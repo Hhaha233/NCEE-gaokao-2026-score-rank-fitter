@@ -110,8 +110,10 @@ def fit_distributions(data, label):
         'scale': scale,
     } # 返回参数字典，方便后续保存
     
-def save_results_to_csv(results, file_path, line_index):
+def save_results_to_csv(results, file_path, line_index, year):
     """将拟合结果保存到CSV文件"""
+    results['year'] = str(year)  
+    # results.pop('index', None)
     results_csv = pd.read_csv(file_path, index_col='index')
     results_csv.loc[line_index] = results
     results_csv.to_csv(file_path, index=True)
@@ -125,7 +127,7 @@ for sheet in sheet_names:
     try:
         data_array = load_sheet_to_scores(FILE_PATH, sheet, FULL_SCORE)
 
-        save_results_to_csv(fit_distributions(data_array, label=sheet), RESULT_PARAM_PATH, line_index=sheet_names.index(sheet))
+        save_results_to_csv(fit_distributions(data_array, label=sheet), RESULT_PARAM_PATH, line_index=sheet_names.index(sheet), year=str(sheet))
         
     except Exception as e:
         print(f"处理 {sheet} 时出错：{e}")
