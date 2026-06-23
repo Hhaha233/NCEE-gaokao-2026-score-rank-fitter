@@ -4,10 +4,11 @@ from fitter import Fitter
 import warnings
 warnings.filterwarnings('ignore')
 
-# ================== 你需要修改的三个参数 ==================
+# ================== 你需要修改的参数 ==================
 FILE_PATH = "DATA.xlsx"   # 改成你的一分一段表文件路径
 FULL_SCORE = 750               # 高考满分，根据实际省份修改
 RESULT_PARAM_PATH = 'ResultParam.csv' # 输出参数的CSV文件路径
+FIT_TYPE = 'johnsonsu'  # 如果强制使用同一分布类型，请在这里指定（如 'skewnorm', 'norm', 'johnsonsu'）
 # ========================================================
 
 def parse_score(score_str, full_score):
@@ -51,7 +52,7 @@ def load_sheet_to_scores(file_path, sheet_name, full_score):
     
     return np.array(scores_weighted)
 
-def fit_distributions(data, label):
+def fit_distributions(data, label, given_fit_type=None):
     """
     使用 fitter 拟合偏态分布，输出最佳结果及参数。
     已移除有界 Beta，专注于 skewnorm、norm、johnsonsu。
@@ -59,7 +60,11 @@ def fit_distributions(data, label):
     print(f"\n{'='*50}")
     print(f"正在分析：{label}  样本量：{len(data)}")
     
-    distributions = ['skewnorm', 'norm', 'johnsonsu']
+    if not given_fit_type:  # 如果没有指定分布类型，则尝试所有支持的分布
+        distributions = ['skewnorm', 'norm', 'johnsonsu']   
+    else:
+        distributions = [given_fit_type]
+        
     f = Fitter(data, distributions=distributions)
     f.fit()
     
@@ -113,8 +118,8 @@ def fit_distributions(data, label):
 def save_results_to_csv(results, file_path, line_index, year):
     """将拟合结果保存到CSV文件"""
     results['year'] = str(year)  
-    # results.pop('index', None)
     results_csv = pd.read_csv(file_path, index_col='index')
+    results_csv['year'] = results_csv['year'].astype(str)
     results_csv.loc[line_index] = results
     results_csv.to_csv(file_path, index=True)
     
@@ -127,7 +132,12 @@ for sheet in sheet_names:
     try:
         data_array = load_sheet_to_scores(FILE_PATH, sheet, FULL_SCORE)
 
-        save_results_to_csv(fit_distributions(data_array, label=sheet), RESULT_PARAM_PATH, line_index=sheet_names.index(sheet), year=str(sheet))
+        save_results_to_csv(
+            fit_distributions(data_array, label=sheet, given_fit_type=FIT_TYPE), 
+            file_path=RESULT_PARAM_PATH, 
+            line_index=sheet_names.index(sheet), 
+            year=str(sheet)
+                            )
         
     except Exception as e:
         print(f"处理 {sheet} 时出错：{e}")
